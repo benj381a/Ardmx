@@ -160,3 +160,10 @@ async function LoadConfiguration(uuid){
 }
 
 //#endregion Configuration
+
+
+//#region IO
+async function LoadIO(uuid) {
+    
+}
+//#endregion

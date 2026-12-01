@@ -1,5 +1,6 @@
 var mousePos, selectedElement;
 var configurationOpen = false, interfacelistOpen = false;
+var openTable = null;
 
 function AddConnection(){
     document.getElementById("connections").innerHTML += `
@@ -30,7 +31,11 @@ function OpenEditor(selectedElement){
     }
     if (selectedElement.classList.contains("interface-container")){
         interfacelistOpen = true;
-        Load
+        LoadIO("UUID")
+            .then( _ => {
+                document.getElementById("interfacelist").classList.remove("hidden");
+                document.getElementById("interfacelist").classList.add("shown");
+            });
     }
 }
 
@@ -61,6 +66,9 @@ document.onclick = (evnt)=>{
                 document.getElementById("editor").classList.remove("shown");
                 document.getElementById("editor").classList.add("hidden");
         }
+    }
+    if (openTable){
+        RemoveSelectedRow(openTable);
     }
 };
 
@@ -195,4 +203,24 @@ function ChangeInterfaceTab(element){
 
     document.getElementById("interfacetab-" + element.id).classList.remove("hidden");
     document.getElementById("interfacetab-" + element.id).classList.add("shown");
+}
+
+function RemoveSelectedRow(table){
+    Array.from(
+        table.getElementsByTagName("tr")
+    ).forEach((el) => {
+        el.classList.remove("selected");
+    }); 
+}
+
+function SelectRow(row){
+    if (openTable == null){
+        console.error("Tried to select row but openTable is null");
+    }
+    else if (openTable != row.parentElement){
+        console.error("Tried to select row not in openTable");
+    }
+
+    RemoveSelectedRow(row.parentElement);
+    row.classList.add("selected");
 }

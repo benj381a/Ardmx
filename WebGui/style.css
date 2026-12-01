@@ -85,3 +85,8 @@ input[type="checkbox"].optional-argument + div {
 input[type="checkbox"].optional-argument:checked + div {
     display: block;
 }
+
+
+tr.selected{
+    background-color:cadetblue;
+}

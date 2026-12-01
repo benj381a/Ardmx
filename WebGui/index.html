@@ -56,7 +56,7 @@
             </table>
         </div>
         
-        <div id="interfacelist">
+        <div id="interfacelist" class="hidden">
             <nav>
                 <input type="radio" name="interfacetab" id="IP" checked class="hidden" onclick="ChangeInterfaceTab(this)">
                 <label for="IP">IP</label>
@@ -64,6 +64,7 @@
                 <label for="USB">USB</label>
             </nav>
             <div id="interfacetab-IP" class="optional shown">
+                <center><i>New / Edit</i></center>
                 <table>
                     <thead>
                         <tr>
@@ -83,16 +84,24 @@
                             </td>
                         </tr>
                     </tbody>
-                    <tfoot>
+                </table>
+                <hr>
+                <center><i>Existing</i></center>
+                <table>
+                    <thead>
                         <tr>
-                            <td><button>+</button></td>
-                            <td></td>
+                            <th>Name</th>
+                            <th>Ip address</th>
                         </tr>
-                    </tfoot>
+                    </thead>
+                    <tbody>
+                        <tr onclick="SelectRow(this);" class="selected"><td>NAME</td><td>IP</td></tr>
+                        <tr onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
+                    </tbody>
                 </table>
             </div>
             <div id="interfacetab-USB" class="optional hidden">
-                World
+                NOT IMPLEMENTED YET
             </div>
         </div>
 
