@@ -1,0 +1,11 @@
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\bin\Release\HelloWorld.exe.config
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\bin\Release\HelloWorld.exe.manifest
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\bin\Release\HelloWorld.application
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\bin\Release\HelloWorld.exe
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\bin\Release\HelloWorld.pdb
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.csproj.AssemblyReference.cache
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.csproj.CoreCompileInputs.cache
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.exe.manifest
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.application
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.exe
+C:\Users\benj3\Desktop\ARDMX\HelloWorld\obj\Release\HelloWorld.pdb

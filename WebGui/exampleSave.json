@@ -1,0 +1,84 @@
+{
+    "Connections": [
+        {
+            "From": "UUID",
+            "Conf": "UUID",
+            "To": "UUID"
+        }
+    ],
+    "CustomInterfaces": {
+        "UUID": {
+            "Type": "IP",
+            "Name": "net adpter",
+            "Id": "169.254.54.34",
+            "Other": ""
+        }
+    },
+    "Interfaces": {
+        "UUID": {
+            "Type": "USB",
+            "Name": "Arduino UNO",
+            "Id": "COM3",
+            "Other": ""
+        }
+    },
+    "Configurations": {
+        "UUID": [
+            {
+                "Type": "Passthrough",
+                "InAddr": "-sACN+[0](13)<1>{105}",
+                "OutAddr": "-sACN+[1](23)<0>"
+            },
+            {
+                "Type": "Eval",
+                "InAddr": "-MIDI+[NoteOff](1){0}",
+                "OutAddr": "-MIDI+[NoteOn](2){127}",
+                "Command": "command"
+            },
+            {
+                "Type": "Threshold",
+                "InAddr": "-MIDI+[PolyphonicPressure](3){64}",
+                "OutAddr": "-MIDI+[ControlChange](4){76}",
+                "Threshold": "threshold",
+                "OutVal": "output val"
+            },
+            {
+                "Type": "AdvancedThreshold",
+                "InAddr": "-MIDI+[ProgramChange](5)",
+                "OutAddr": "-MIDI+[ChannelPressure](6)",
+                "Comparison": "comparison",
+                "OutVal": "output val"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[PitchBend](7)",
+                "OutAddr": "-MIDI+[System](SysEx)"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[System](RealTime){TimingClock}",
+                "OutAddr": "-MIDI+[System](RealTime){Start}"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[System](RealTime){Continue}",
+                "OutAddr": "-MIDI+[System](RealTime){Stop}"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[System](RealTime){ActiveSense}",
+                "OutAddr": "-MIDI+[System](RealTime){SystemReset}"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[System](Common){TimeCodeQuarterFrame}",
+                "OutAddr": "-MIDI+[System](Common){SongPosition}"
+            },
+            {
+                "Type": "Passthrough",
+                "InAddr": "-MIDI+[System](Common){SongSelect}",
+                "OutAddr": "-MIDI+[System](Common){TuneRequest}"
+            }
+        ]
+    }
+}

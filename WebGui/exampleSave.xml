@@ -1,0 +1,45 @@
+<Connections>
+    <Connection uuid>
+        <from>uuid</from>
+        <conf>uuid<conf>
+        <to>uuid</to>
+    </Connection>
+</Connections>
+
+<io-interfaces>
+    <io-interface uuid>
+        <type>midi/sacn/artnet...<type>
+        <name>netadp-name/midiint-name...</name>
+        <id>midi-port/ip-addr...</id>
+        <other>type specific info, only for reconnection/recreation of interface - not for use in e.g. connections</other>
+    </io-interface>
+</io-interfaces>
+
+<configurations>
+    <configuration uuid>
+        <nodes>
+            <passthrough>
+                <inAddr>in address e.g sacn = universe#address</inAddr>
+                <outAddr>out address</outAddr>
+            </passthrough>
+            <eval>
+                <inAddr>in address</inAddr>
+                <outAddr>out address</outAddr>
+                <command>how to modify the data e.g "x+1" would make the outdata be 1 more than the in data</command>
+            </eval>
+            <threshold>
+                <inAddr>in address</inAddr>
+                <outAddr>out address</outAddr>
+                <threshold> the threashold a input should be above (>) for output to be outval</threshold>
+                <outval> the value to output if input is above (>) threashold </outval>
+            </threshold>
+
+            <advanced-threshold>
+                <inAddr>in address</inAddr>
+                <outAddr>out address</outAddr>
+                <comparison>a line that evaluates to true/false e.g "x%2==0" will only output if in data is equal </comparison>
+                <outval> the value to output if comparison is true </outval>
+            </advanced-threshold>
+        </nodes>
+    </configuration>
+</configurations>

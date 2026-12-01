@@ -1,0 +1,87 @@
+#editor{
+    position: absolute;
+    left: 10%;
+    top: 10%;
+    width: 80%;
+    height: 80%;
+
+    background-color: grey;
+}
+
+#editor table{
+    width: 100%;
+    text-align: center;
+}
+
+#editor table tbody tr{
+    background-color: lightgrey;
+}
+
+#interfacelist{
+    position: absolute;
+    left: 10%;
+    top: 10%;
+    width: 80%;
+    height: 80%;
+
+    background-color: grey;
+}
+
+#interfacelist nav{
+    display: flex;
+    background-color: lightgray;
+}
+#interfacelist nav label{
+    flex: 1;
+    user-select: none;
+    text-align: center;
+}
+#interfacelist nav input[type="radio"]:checked + label{
+    background-color: darkgray;
+}
+
+#interfacelist table{
+    width: 100%;
+    text-align: center;
+}
+
+#contextmenu{
+    position: absolute;
+    display: none;
+    width: 75px;
+    height: 50px;
+}
+
+#contextmenu button {
+    width: 100%;
+    height: 50%;
+    font-size: x-small;
+}
+
+.interface-container {
+    background-color: cyan;
+    min-width: 100px;
+    min-height: 100px;
+}
+
+.configuration-container {
+    background-color: magenta;
+    min-width: 100px;
+    min-height: 100px;
+}
+
+.hidden{
+    display: none;
+}
+
+.shown{
+    display: inline;
+}
+
+input[type="checkbox"].optional-argument + div {
+    display: none;
+}
+
+input[type="checkbox"].optional-argument:checked + div {
+    display: block;
+}

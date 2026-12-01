@@ -1,0 +1,3 @@
+C:\WinPEApp\HelloWorld.pdb
+C:\WinPEApp\HelloWorld.dll.config
+C:\WinPEApp\HelloWorld.exe

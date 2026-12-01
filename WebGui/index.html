@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ardmx Web Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+    <script src="dataloader.js"></script>
+</head>
+<body>
+    <table>
+        <thead>
+            <tr>
+                <th>Input</th>
+                <th>Configuration</th>
+                <th>Output</th>
+            </tr>
+        </thead>
+        <tbody id="connections">
+                <tr oncontextmenu="return OpenContext(this)">
+                    <td><div class="interface-container" ondblclick="OpenEditor(this);"></div></td>
+                    <td><div class="configuration-container" ondblclick="OpenEditor(this);"></div></td>
+                    <td><div class="interface-container" ondblclick="OpenEditor(this);"></div></td>
+                </tr>
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td></td>
+                <td>
+                    <button onclick="AddConnection();">Add</button>
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+        <div id="editor" class="hidden">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>In address</th>
+                        <th>Out address</th>
+                        <th>Other</th>
+                    </tr>
+                </thead>
+                <tbody id="configurations">
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td><button onclick="AddConfiguration();">Add</button></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div id="interfacelist">
+            <nav>
+                <input type="radio" name="interfacetab" id="IP" checked class="hidden" onclick="ChangeInterfaceTab(this)">
+                <label for="IP">IP</label>
+                <input type="radio" name="interfacetab" id="USB" class="hidden" onclick="ChangeInterfaceTab(this)">
+                <label for="USB">USB</label>
+            </nav>
+            <div id="interfacetab-IP" class="optional shown">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Ip address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="" id=""></td>
+                            <td>
+                                <input type="number" min="0" max="255" value="192" controls="false" >.
+                                <input type="number" min="0" max="255" value="168">.
+                                <input type="number" min="0" max="255" value="1">.
+                                <input type="number" min="0" max="255" value="50">/
+                                <input type="number" min="0" max="32" value="24">
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><button>+</button></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div id="interfacetab-USB" class="optional hidden">
+                World
+            </div>
+        </div>
+
+        <div id="contextmenu">
+            <!-- <button onclick="RemoveElement();">Remove Element</button> -->
+            <button onclick="RemoveRow();">Remove Row (Connection/Configuration)</button>
+        </div>
+
+        <div id="elements" class="hidden">
+            <div class="configuration-address">
+                [<select class="selector configuration-type!address" oninput="ChangeConfigurationGUI(this);">
+                    <option value="sACN" selected>sACN</option>
+                    <option value="ArtNet">ArtNet</option>
+                    <option value="MIDI">MIDI</option>
+                </select>]
+                <!-- sACN -->
+                <div class="optional shown configuration-sacn">
+                    <br>
+                    <label>Universe: </label><input type="number" value="0" min="0" max="65535" class="configuration-sacn-universe"><br>
+                    <label>Address: </label><input type="number" value="1" min="1" max="512" class="configuration-sacn-address"><br>
+                    
+                    <label>Priority: </label>
+                    <input type="checkbox" class="optional-argument configuration-sacn-usespriority">
+                    <div><input type="number" value="100" min="0" max="200" class="configuration-sacn-priority"></div>
+                </div>
+                <!-- ArtNet -->
+                <!-- MIDI -->
+                <div class="optional hidden configuration-midi">
+                    <br>
+                    <label>Type: </label>
+                    <select class="selector configuration-midi-type" oninput="ChangeConfigurationGUI(this);">
+                        <option value="NoteOff" selected>Note Off</option>
+                        <option value="NoteOn">Note On</option>
+                        <option value="PolyphonicPressure">Polyphonic Pressure</option>
+                        <option value="ControlChange">Control Change</option>
+                        <option value="ProgramChange">Program Change</option>
+                        <option value="ChannelPressure">Channel Pressure</option>
+                        <option value="PitchBend">Pitch Bend</option>
+                        <option value="System">System</option>
+                    </select>
+                    
+                    <div class="optional shown configuration-midi-channel"><br><label>Channel: </label><input class="configuration-midi-channel-input" type="number" min="1" max="16" value="1"></div>
+                    <div class="optional shown configuration-midi-note_number"><br><label>Note Number: </label><input class="configuration-midi-note_number-input" type="number" min="0" max="127" value="0"></div>
+                    <div class="optional hidden configuration-midi-controller_number"><br><label>Controller Number: </label><input class="configuration-midi-controller_number-input" type="number" min="0" max="127" value="0"></div>
+
+
+                    <div class="optional hidden configuration-midi-system">
+                        <br>
+                        <label>System Type: </label>
+                        <select class="selector configuration-midi-system-type" oninput="ChangeConfigurationGUI(this);">
+                            <option value="RealTime" selected>Real Time</option>
+                            <option value="Common">Common</option>
+                            <option value="SysEx">SysEx</option>
+                        </select>
+                        
+                        <div class="optional shown configuration-midi-system-realtime">
+                            <br>
+                            <label>Real Time Type: </label>
+                            <select class="selector configuration-midi-system-realtime-type" oninput="ChangeConfigurationGUI(this);">
+                                <option value="TimingClock" selected>Timing Clock</option>
+                                <option value="Start">Start</option>
+                                <option value="Continue">Continue</option>
+                                <option value="Stop">Stop</option>
+                                <option value="ActiveSense">Active Sense</option>
+                                <option value="SystemReset">System Reset</option>
+                            </select>
+                        </div>
+                        <div class="optional hidden configuration-midi-system-common">
+                            <br>
+                            <label>Common Type: </label>
+                            <select class="selector configuration-midi-system-common-type" oninput="ChangeConfigurationGUI(this);">
+                                <option value="TimeCodeQuarterFrame" selected>Time Code Quarter Frame</option>
+                                <option value="SongPosition">Song Position</option>
+                                <option value="SongSelect">Song Select</option>
+                                <option value="TuneRequest">Tune Request</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div elementtype="tr" class="configuration-row" oncontextmenu="return OpenContext(this)">
+                <div elementtype="td" class="configuration-type!td">
+                    <select class="selector configuration-type!select" oninput="ChangeConfigurationGUI(this);" unique="name,id">
+                        <option value="Passthrough">Passthrough</option>
+                        <option value="Eval">Eval</option>
+                        <option value="Threshold">Threshold</option>
+                        <option value="AdvancedThreshold">Advanced threshold</option>
+                    </select>
+                </div>
+                <div elementtype="td" class="configuration-inaddress"></div>
+                <div elementtype="td" class="configuration-outaddress"></div>
+                <div elementtype="td" class="configuration-other">
+                    <div class="optional shown configuration-other-passthrough">
+
+                    </div>
+                    <div class="optional hidden configuration-other-eval">
+                        <label>Command (inVal = x): </label><input type="text">
+                    </div>
+                    <div class="optional hidden configuration-other-threshold">
+                        <label>Threshold: </label><input type="number"><br>
+                        <label>Output Value: </label><input type="number">
+                    </div>
+                    <div class="optional hidden configuration-other-advanced_threshold">
+                        <label>Comparison (inVal = x): </label><input type="text"><br>
+                        <label>Output Value: </label><input type="number">
+                    </div>
+                </div>
+            </div>
+            <script src="element-placer.js"></script>
+        </div>
+    </body>
+</html>
