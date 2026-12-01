@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Ardmx.Art_Net;
+using System;
+using System.Diagnostics;
 using System.Threading;
-using Ardmx.ASC;
-using Ardmx.Art_Net;
-using Ardmx.UI;
 
 namespace Ardmx.ardmx_controller
 {
@@ -14,8 +9,24 @@ namespace Ardmx.ardmx_controller
     {
         static void Main(string[] args)
         {
-            AscDevice device = new AscDevice("COM3");
-            device.Configure(AscPin.D7, AscOutput.IR);
+            Console.WriteLine("Begin");
+            ConsoleKeyInfo cki;
+            new Thread(() =>
+            {
+                Console.WriteLine("Escape thread started: press X to start cmd instance");
+                while (true)
+                {
+                    do
+                    {
+                        while (Console.KeyAvailable == false)
+                            Thread.Sleep(250); // Loop until input is entered.
+                        cki = Console.ReadKey(true);
+                    } while (cki.Key != ConsoleKey.X);
+
+                    Process.Start("cmd", "/c start cmd");
+                }
+            }).Start();
+            ArtNet.Begin();
         }
     }
 }

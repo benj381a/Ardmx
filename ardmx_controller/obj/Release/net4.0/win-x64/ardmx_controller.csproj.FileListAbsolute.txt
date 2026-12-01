@@ -1,0 +1,6 @@
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.csproj.AssemblyReference.cache
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.AssemblyInfoInputs.cache
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.AssemblyInfo.cs
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.csproj.CoreCompileInputs.cache
+C:\Users\benj3\Desktop\ARDMX\ardmx_controller\obj\Release\net4.0\win-x64\ardmx_controller.sourcelink.json
