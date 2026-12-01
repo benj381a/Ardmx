@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="../HelloWorld/HelloWorld.csproj" Id="ec5959a6-8f5b-4f0b-81c0-d3b3dbc55688">
+    <BuildType Project="Release" />
+  </Project>
   <Project Path="ardmx_controller.csproj" Id="372ee68f-b567-4c05-9c4e-b72b1dab1861" />
 </Solution>

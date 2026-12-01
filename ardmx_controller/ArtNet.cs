@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -6,6 +7,7 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
+using Ardmx.IP;
 
 namespace Ardmx.Art_Net
 {
@@ -14,32 +16,38 @@ namespace Ardmx.Art_Net
         public static event EventHandler<RecivedDmxEventArgs> RecivedDmx;
         private static UdpClient client;
         private static IPEndPoint remote;
-
-        private static bool artPollReplyDebounce = true;
-        public static void Start()
+        public static void Begin()
         {
-            byte[] ip = GetLocalIPAddress();
-            Console.WriteLine($"{ip[0]}.{ip[1]}.{ip[2]}.{ip[3]}");
-            new Thread(() => { while (true) { Console.Read(); artPollReplyDebounce = true; } }).Start();
-
+            Console.WriteLine($"{Ip.GetLocalIpAddress()[0]}.{Ip.GetLocalIpAddress()[1]}.{Ip.GetLocalIpAddress()[2]}.{Ip.GetLocalIpAddress()[3]}");
             new Thread(() => {
-                client = new UdpClient(6454); // Art-Net port
-                while (true)
+                try
                 {
-                    remote = null;
-                    byte[] packet = client.Receive(ref remote);
-                    Console.WriteLine($"Packet of type: {(OpCode)GetOpCode(packet)} - Recived");
-                    if (ValidateArtNet(packet))
+                    Console.WriteLine("Start udp thread");
+                    client = new UdpClient(6454); // Art-Net port
+                    while (true)
                     {
-                        RecivedArtNet(packet);
-                    }
-                    else
-                    {
-                        Console.WriteLine("Wrong Format");
-                    }
+                        remote = null;
+                        byte[] packet = client.Receive(ref remote);
+                        Console.WriteLine("Recived packet");
+                        if (ValidateArtNet(packet))
+                        {
+                            Console.WriteLine("Validated header");
+                            RecivedArtNet(packet);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Wrong Format");
+                        }
 
+                    }
                 }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"ERROR in udp thread: {e.Message}");
+                }
+                
             }).Start();
+
         }
         private static bool ValidateArtNet(byte[] packet)
         {
@@ -52,92 +60,69 @@ namespace Ardmx.Art_Net
             return true;
         }
         private static OpCode GetOpCode(byte[] packet) => (OpCode)((packet[9] << 8) | packet[8]);
-        
-        private static byte[] NewArtNetPacket(OpCode op, int length)
-        {
-            byte[] opBytes = BitConverter.GetBytes((int)op);
-
-            byte[] packet = new byte[length];
-            
-            packet[0] = (byte)'A';
-            packet[1] = (byte)'r';
-            packet[2] = (byte)'t';
-            packet[3] = (byte)'-';
-            packet[4] = (byte)'N';
-            packet[5] = (byte)'e';
-            packet[6] = (byte)'t';
-            packet[7] = (byte)'\0';
-
-            packet[8] = opBytes[0];
-            packet[9] = opBytes[1];
-
-            return packet;
-        }
         private static void SendPollReply()
         {
-            client.Connect(remote);
-            /*
-            byte[] macAddress = NetworkInterface
-                .GetAllNetworkInterfaces()
-                .Where(nic => nic.OperationalStatus == OperationalStatus.Up && nic.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-                .Select(nic => nic.GetPhysicalAddress())
-                .FirstOrDefault().GetAddressBytes();
-            byte[] ipAddress = GetLocalIPAddress();
+            Packet responcePacket = new Packet(OpCode.OpPollReply);
+            responcePacket.AddData(Ip.GetLocalIpAddress()); // ip address
+            responcePacket.AddData(0x3619); // 0x1936 fliped; port 6454
+            responcePacket.AddData(0x0101); // firmware version
+            responcePacket.AddData(0); // net
+            responcePacket.AddData(0); // subnet
+            responcePacket.AddData(0x2269); // OEM // TODO: get real OEM
+            responcePacket.AddData(0); // UBEA version
+            responcePacket.AddData(0); // status
+            responcePacket.AddData(0x7953); // ESTA code // TODO: get real ESTA code
+            responcePacket.AddData("Ardmx Artnet Int.", 18); // Port Name
+            responcePacket.AddData("Ardmx Artnet Interface", 64); // Long Name
+            responcePacket.AddData("#0001 [0001] Power On Tests Pass.", 64); // Node 
+            responcePacket.AddData(new byte[] { 0, 1 }); // Number of ports
+                responcePacket.AddData((byte)0x40); // port 0 (artnet -> dmx)
+                responcePacket.AddData((byte)0x00); // port 1
+                responcePacket.AddData((byte)0x00); // port 2
+                responcePacket.AddData((byte)0x00); // port 3
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0 }); // input ports status
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0 }); // output ports status
+            responcePacket.AddData(new byte[] { 1, 0, 0, 0 }); // input port numbers
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0 }); // output port numbers
+            responcePacket.AddData(0); // sACN Priority
+            responcePacket.AddData(0); // macro
+            responcePacket.AddData(0); // remote
+            responcePacket.AddData(new byte[] { 0, 0, 0 }); // spare
+            responcePacket.AddData(0); //style (artnet to dmx)
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0, 0, 0 }); // mac address
+            responcePacket.AddData(Ip.GetLocalIpAddress()); // Bind Ip
+            responcePacket.AddData((byte)1); // Bind index (root device)
+            responcePacket.AddData(0); // status 2 // MAYBE flip 3'd bit
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0 }); // output status B
+            responcePacket.AddData(0); // status 3
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0, 0, 0 }); // Default responder UID
+            responcePacket.AddData(new byte[] { 0, 0 }); // user specified data
+            responcePacket.AddData(new byte[] { 0, 0 }); // refresh rate
+            responcePacket.AddData(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }); // filler
 
-            // TODO: add random delay
-            byte[] packet = NewArtNetPacket(OpCode.OpPollReply, 207);
-
-            // ip addr
-            packet[0x0B] = ipAddress[0];
-            packet[0x0B] = ipAddress[1];
-            packet[0x0B] = ipAddress[2];
-            packet[0x0B] = ipAddress[3];
-
-            // port 6454
-            packet[0x0C] = 0x19;
-            packet[0x0D] = 0x36;
-
-            packet[0xCE] = 0x40; // port 1: listen
-
-            // mac
-            packet[0xC9] = macAddress[0];
-            packet[0xCA] = macAddress[1];
-            packet[0xCB] = macAddress[2];
-            packet[0xCC] = macAddress[3];
-            packet[0xCD] = macAddress[4];
-            packet[0xCE] = macAddress[5];
-            */
-            
-            
-            byte[] responcePacket = {0x41, 0x72, 0x74, 0x2d, 0x4e, 0x65, 0x74, 0x0, 0x0, 0x21, 0xac, 0x12, 0x50, 0x1, 0x36, 0x19, 0x4, 0x34, 0x0, 0x0, 0x22, 0x69, 0x0, 0x0, 0x79, 0x53, 0x41, 0x4d, 0x58, 0x2d, 0x57, 0x6f, 0x72, 0x6b, 0x73, 0x68, 0x6f, 0x70, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x41, 0x4d, 0x58, 0x2d, 0x57, 0x6f, 0x72, 0x6b, 0x73, 0x68, 0x6f, 0x70, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x23, 0x30, 0x30, 0x30, 0x31, 0x20, 0x5b, 0x30, 0x30, 0x30, 0x31, 0x5d, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x20, 0x4f, 0x6e, 0x20, 0x54, 0x65, 0x73, 0x74, 0x73, 0x20, 0x50, 0x61, 0x73, 0x73, 0x2e, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x40, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x15, 0x5d, 0x8e, 0xaf, 0xe6, 0xac, 0x12, 0x50, 0x1, 0x1, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
-            client.Send(responcePacket, responcePacket.Length);
+            client.Send(responcePacket.GetBytes(), responcePacket.GetLength(), new IPEndPoint(new IPAddress(new byte[] {127,255,255,255}), 6454));
         }
         private static void RecivedArtNet(byte[] packet)
         {
-            if (GetOpCode(packet) != OpCode.OpPoll)
-            {
-                Console.WriteLine("!=");
-            }
+            Console.WriteLine($"Packet of type {GetOpCode(packet)} recived");
             switch (GetOpCode(packet))
             {
                 case OpCode.OpPoll:
-                    if (artPollReplyDebounce)
-                    {
-                        artPollReplyDebounce = false;
-                        SendPollReply();
-                    }
+                    SendPollReply();
                     break;
 
                 case OpCode.OpDmx:
                     Console.WriteLine("Test");
                     break;
+                case OpCode.OpPollReply:
+                    break; // ignore Poll Reply's (especialy because they can come from self, on localhost)
                 default:
                     Console.WriteLine($"Opcode {Enum.GetName(typeof(OpCode), GetOpCode(packet))} (0x{(int)GetOpCode(packet):X4}) - not implemented");
                     break;
             }
         }
 
-        private enum OpCode
+        public enum OpCode
         {
             OpPoll = 0x2000,
             OpPollReply = 0x2100,
@@ -184,18 +169,25 @@ namespace Ardmx.Art_Net
             }
         }
 
-
-        public static byte[] GetLocalIPAddress()
+        public class Packet
         {
-            var host = Dns.GetHostEntry(Dns.GetHostName());
-            foreach (var ip in host.AddressList)
+            List<byte> data = new List<byte>();
+
+            public Packet(OpCode opCode)
             {
-                if (ip.AddressFamily == AddressFamily.InterNetwork)
-                {
-                    return ip.GetAddressBytes();
-                }
+                data.AddRange(Encoding.ASCII.GetBytes("Art-Net\0"));
+                data.AddRange(BitConverter.GetBytes((int)opCode).Take(2));
             }
-            throw new Exception("No network adapters with an IPv4 address in the system!");
+
+            public void AddData(byte b) => data.Add(b);
+            public void AddData(int i) => data.AddRange(i == 0 ? new byte[] { 0x00 } : BitConverter.GetBytes(i).Reverse().Where((b) => b != 0));
+            public void AddData(string s, int len) => data.AddRange(Encoding.ASCII.GetBytes(s).Concat(Enumerable.Repeat((byte)0, len)).Take(len));
+            public void AddData(byte[] b) => data.AddRange(b);
+            public void AddData(List<byte> b) => data.AddRange(b);
+
+
+            public byte[] GetBytes() => data.ToArray();
+            public int GetLength() => data.Count();
         }
 
     }
