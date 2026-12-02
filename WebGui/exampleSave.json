@@ -10,12 +10,18 @@
         "UUID": {
             "Type": "IP",
             "Name": "net adpter",
-            "Id": "169.254.54.34",
+            "Id": "169.254.54.34/16",
             "Other": ""
         }
     },
     "Interfaces": {
         "UUID": {
+            "Type": "IP",
+            "Name": "net adpter",
+            "Id": "169.254.54.34/16",
+            "Other": ""
+        },
+        "dUUID": {
             "Type": "USB",
             "Name": "Arduino UNO",
             "Id": "COM3",

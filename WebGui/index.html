@@ -65,7 +65,7 @@
             </nav>
             <div id="interfacetab-IP" class="optional shown">
                 <center><i>New / Edit</i></center>
-                <table>
+                <table class="new">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -74,20 +74,20 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><input type="text" name="" id=""></td>
+                            <td><input class="name" type="text"></td>
                             <td>
-                                <input type="number" min="0" max="255" value="192" controls="false" >.
-                                <input type="number" min="0" max="255" value="168">.
-                                <input type="number" min="0" max="255" value="1">.
-                                <input type="number" min="0" max="255" value="50">/
-                                <input type="number" min="0" max="32" value="24">
+                                <input class="octet-0" type="number" min="0" max="255" value="192">.
+                                <input class="octet-1" type="number" min="0" max="255" value="168">.
+                                <input class="octet-2" type="number" min="0" max="255" value="1">.
+                                <input class="octet-3" type="number" min="0" max="255" value="50">/
+                                <input class="cidr" type="number" min="0" max="32" value="24">
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 <hr>
                 <center><i>Existing</i></center>
-                <table>
+                <table class="existing">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -95,8 +95,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr onclick="SelectRow(this);" class="selected"><td>NAME</td><td>IP</td></tr>
-                        <tr onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
+                        <tr data-uuid="UUID" onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
+                        <tr data-uuid="DIUU" onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
                     </tbody>
                 </table>
             </div>

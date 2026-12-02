@@ -216,9 +216,11 @@ function RemoveSelectedRow(table){
 function SelectRow(row){
     if (openTable == null){
         console.error("Tried to select row but openTable is null");
+        return;
     }
     else if (openTable != row.parentElement){
         console.error("Tried to select row not in openTable");
+        return;
     }
 
     RemoveSelectedRow(row.parentElement);

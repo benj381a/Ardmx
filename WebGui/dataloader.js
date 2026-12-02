@@ -142,7 +142,7 @@ function LoadAddress(addressElement, address){
 //#endregion Address
 
 async function LoadConfiguration(uuid){
-    let data = await GetData()
+    let data = await GetData();
     let conf = data["Configurations"][uuid];
     let ui = document.getElementById("configurations");
     ui.innerHTML = "";
@@ -160,10 +160,102 @@ async function LoadConfiguration(uuid){
 }
 
 //#endregion Configuration
-
-
 //#region IO
-async function LoadIO(uuid) {
+
+function SetIOTab(tab){
+    let navtab = document.getElementById(tab);
+    navtab.click();
+}
+
+//#region IP
+
+function LoadExistingIPs(ui, data){
+    console.log(1);
+    let intfs = data["Interfaces"];
+
+    let body = ui.getElementsByTagName("tbody")[0];
+
+    body.innerHTML = "";
+
+    for (const [uuid, values] of Object.entries(intfs)){
+        if (values["Type"] != "IP"){
+            return;
+        }
+        body.innerHTML += `<tr data-uuid="${uuid}" onclick="SelectRow(this);"><td>${values["Name"]}</td><td>${values["Id"]}</td></tr>`;
+    }
+
+    console.log(11);
+}
+
+function SelectExistingIP(ui, uuid){
+    console.log(2);
+    let body = ui.getElementsByTagName("tbody")[0];
+    let existing = body.querySelector("[data-uuid='"+uuid+"']");
     
+    if (existing){
+        existing.classList.add("selected");
+    }
+    console.log(22);
+}
+function SetIpName(ui, name){
+    console.log(3);
+    let field = ui.getElementsByClassName("name")[0];
+    field.value = name;
+    console.log(33);
+}
+function SetIpAddress(ui, ip){
+    console.log(4);
+    let parts = ip.split('/');
+    let octets = parts[0].split('.');
+    let cidr = parts[1];
+
+    ui.getElementsByClassName("octet-0")[0].value = parseInt(octets[0]);
+    ui.getElementsByClassName("octet-1")[0].value = parseInt(octets[1]);
+    ui.getElementsByClassName("octet-2")[0].value = parseInt(octets[2]);
+    ui.getElementsByClassName("octet-3")[0].value = parseInt(octets[3]);
+    ui.getElementsByClassName("cidr")[0].value = parseInt(cidr);
+    console.log(44);
+}
+
+function LoadIP(ui, intf, uuid, data){
+    console.log(5);
+    let name = intf["Name"];
+    let ip = intf["Id"];
+
+    let neew = ui.getElementsByClassName("new")[0];
+    let existing =  ui.getElementsByClassName("existing")[0];
+
+    LoadExistingIPs(ui, data);
+    SelectExistingIP(existing, uuid);
+    SetIpName(neew, name);
+    SetIpAddress(neew, ip);
+    console.log(55);
+}
+//#endregion IP
+//#region USB
+function LoadUSB(ui, intf, uuid){
+    let name = intf["Name"];
+    let port = intf["Id"];
+}
+//#endregion USB
+async function LoadIO(uuid) {
+    let data = await GetData();
+    let intf = data["Interfaces"][uuid];
+    let ui = document.getElementById("interfacelist");
+
+    SetIOTab(intf["Type"]);
+    
+    switch (intf["Type"]) {
+        case "IP":
+            LoadIP(document.getElementById("interfacetab-IP"), intf, uuid, data);
+            break;
+        case "USB":
+            LoadUSB(document.getElementById("interfacetab-USB"), intf, uuid);
+            break;
+
+        default:
+            console.error("IO type: "+intf["Type"]+" - not supported")
+            break;
+    }
 }
 //#endregion
