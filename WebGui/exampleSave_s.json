@@ -4,6 +4,11 @@
             "From": "UUID",
             "Conf": "UUID",
             "To": "UUIDd"
+        },
+        {
+            "From": "UUIDd",
+            "Conf": "UUID",
+            "To": "UUID"
         }
     ],
     "CustomInterfaces": {
@@ -11,7 +16,7 @@
             "Type": "IP",
             "Name": "net adpter",
             "Id": "169.254.54.34/16",
-            "Other": ""
+            "Other": "this is a save test"
         }
     },
     "Interfaces": {

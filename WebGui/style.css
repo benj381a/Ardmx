@@ -24,6 +24,7 @@ input, select {
     background-color:#2E236C;
 }
 button{
+    width: 100%;
     border-color: #2E236C;
     background-color: #433D8B;
 }

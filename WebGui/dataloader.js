@@ -1,7 +1,5 @@
-const dataPath = "exampleSave.json"
-
 async function GetData(){
-    let file = await fetch(dataPath);
+    let file = await fetch(dataPath, { cache: 'no-store' });
     let content = await file.text();
     return JSON.parse(content);
 }
@@ -150,6 +148,7 @@ async function LoadConfiguration(uuid){
     }
 
     let ui = document.getElementById("configurations");
+    ui.setAttribute("data-uuid", uuid)
     ui.innerHTML = "";
 
     for (let i = 0; i < conf.length; i++) {
@@ -299,7 +298,12 @@ async function LoadConnections() {
     let intfs = data["Interfaces"];
     let confs = data["Configurations"]
 
+    document.getElementById("connectionsbody").innerHTML = "";
+
     conns.forEach(conn => {
+        console.log(conn["From"]);
+        console.log(intfs);
+        console.log(intfs[conn["From"]]);
         AddConnection(
             conn["From"],conn["Conf"],conn["To"],
 

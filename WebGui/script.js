@@ -1,6 +1,7 @@
 var mousePos, selectedElement;
 var configurationOpen = false, interfacelistOpen = false;
 var openTable = null;
+const dataPath = "save.json"
 
 
 function GenerateUUID() {
@@ -13,20 +14,25 @@ function AddConnection(
     inUuid, confUuid, outUuid,
     inText = "", confText = "", outText = ""
 ){
-    document.getElementById("connections").innerHTML += `
+    document.getElementById("connectionsbody").innerHTML += `
 <tr>
-    <td><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
-    <td><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
-    <td><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
+    <td data-uuid="${inUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
+    <td data-uuid="${confUuid}"><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
+    <td data-uuid="${outUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
 </tr>
     `;
 }
-function CreateConnection(){
+async function CreateConnection(){
+    let data = await GetData();
+    let interfaces = data["Interfaces"];
+    let intf = Object.keys(interfaces)[0]
+
     AddConnection(
+        intf,
         GenerateUUID(),
-        GenerateUUID(),
-        GenerateUUID(),
+        intf,
     );
+    Save();
 }
 
 function AddConfiguration(){
@@ -83,6 +89,9 @@ document.onclick = (evnt)=>{
         if (!editor.matches(":hover")) {
                 editor.classList.remove("shown");
                 editor.classList.add("hidden");
+                Save().then(()=>{
+                    LoadConnections();
+                })
         }
     }
 
@@ -91,6 +100,9 @@ document.onclick = (evnt)=>{
         if (!interfacelist.matches(":hover")){
             interfacelist.classList.remove("shown");
             interfacelist.classList.add("hidden");
+            Save().then(()=>{
+                LoadConnections();
+            })
         }
         
         if (openTable){
@@ -102,6 +114,7 @@ document.onclick = (evnt)=>{
             }
         }
     }
+
 };
 
 document.onmousemove = (evnt)=>{
