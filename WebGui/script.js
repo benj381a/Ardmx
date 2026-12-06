@@ -2,14 +2,31 @@ var mousePos, selectedElement;
 var configurationOpen = false, interfacelistOpen = false;
 var openTable = null;
 
-function AddConnection(){
+
+function GenerateUUID() {
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
+    (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
+  );
+}
+
+function AddConnection(
+    inUuid, confUuid, outUuid,
+    inText = "", confText = "", outText = ""
+){
     document.getElementById("connections").innerHTML += `
 <tr>
-    <td><div class="interface-container" ondblclick="OpenEditor(this);" oncontextmenu="return OpenContext(this)"></div></td>
-    <td><div class="configuration-container" ondblclick="OpenEditor(this);" oncontextmenu="return OpenContext(this)"></div></td>
-    <td><div class="interface-container" ondblclick="OpenEditor(this);" oncontextmenu="return OpenContext(this)"></div></td>
+    <td><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
+    <td><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
+    <td><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
 </tr>
     `;
+}
+function CreateConnection(){
+    AddConnection(
+        GenerateUUID(),
+        GenerateUUID(),
+        GenerateUUID(),
+    );
 }
 
 function AddConfiguration(){
@@ -20,10 +37,10 @@ function AddConfiguration(){
     );
 }
 
-function OpenEditor(selectedElement){
+function OpenEditor(selectedElement, uuid){
     if (selectedElement.classList.contains("configuration-container")){
         configurationOpen = true;
-        LoadConfiguration("UUID")
+        LoadConfiguration(uuid)
             .then( _ => {
                 document.getElementById("editor").classList.remove("hidden");
                 document.getElementById("editor").classList.add("shown");
@@ -31,7 +48,7 @@ function OpenEditor(selectedElement){
     }
     if (selectedElement.classList.contains("interface-container")){
         interfacelistOpen = true;
-        LoadIO("UUID")
+        LoadIO(uuid)
             .then( _ => {
                 document.getElementById("interfacelist").classList.remove("hidden");
                 document.getElementById("interfacelist").classList.add("shown");
@@ -62,13 +79,28 @@ document.onclick = (evnt)=>{
     selectedElement = null;
     document.getElementById("contextmenu").style.display = "none";
     if (configurationOpen){
-        if (!document.getElementById("editor").matches(":hover")) {
-                document.getElementById("editor").classList.remove("shown");
-                document.getElementById("editor").classList.add("hidden");
+        let editor = document.getElementById("editor");
+        if (!editor.matches(":hover")) {
+                editor.classList.remove("shown");
+                editor.classList.add("hidden");
         }
     }
-    if (openTable){
-        RemoveSelectedRow(openTable);
+
+    if (interfacelistOpen){
+        interfacelist = document.getElementById("interfacelist")
+        if (!interfacelist.matches(":hover")){
+            interfacelist.classList.remove("shown");
+            interfacelist.classList.add("hidden");
+        }
+        
+        if (openTable){
+            if (!(
+                openTable.matches(":hover") ||
+                interfacelist.getElementsByClassName("new").matches(":hover")
+            )){
+                RemoveSelectedRow(openTable);
+            }
+        }
     }
 };
 
@@ -78,6 +110,34 @@ document.onmousemove = (evnt)=>{
         y: event.pageY
     };
 };
+
+function UpdateOpenTableValues(el){
+    let uuid = el.closest("table").getAttribute("data-uuid");
+    let row = openTable.querySelector("[data-uuid='"+uuid+"']");
+    
+    if (el.classList.contains("name")){
+        row.children[0].innerText = el.value;
+    }
+    else if (
+        el.classList.contains("octet-0") ||
+        el.classList.contains("octet-1") ||
+        el.classList.contains("octet-2") ||
+        el.classList.contains("octet-3") ||
+        el.classList.contains("cidr")
+    ){
+        let td = el.parentElement;
+
+        let octet0 = td.getElementsByClassName("octet-0")[0].value;
+        let octet1 = td.getElementsByClassName("octet-1")[0].value;
+        let octet2 = td.getElementsByClassName("octet-2")[0].value;
+        let octet3 = td.getElementsByClassName("octet-3")[0].value;
+        let cidr = td.getElementsByClassName("cidr")[0].value;
+
+        let ip = `${octet0}.${octet1}.${octet2}.${octet3}/${cidr}`
+
+        row.children[1].innerText = ip;
+    }
+}
 
 function ChangeConfigurationGUI(el){
     var classes = el.classList;
@@ -223,6 +283,47 @@ function SelectRow(row){
         return;
     }
 
-    RemoveSelectedRow(row.parentElement);
+    RemoveSelectedRow(openTable);
     row.classList.add("selected");
+
+    let tab = openTable.parentElement.parentElement;
+    if (tab.id == "interfacetab-IP"){
+        let neew = tab.getElementsByClassName("new")[0];
+
+        let name = row.children[0];
+        let ip = row.children[1];
+        
+        SetIpName(neew, name.innerText);
+        SetIpAddress(neew, ip.innerText);
+
+        neew.setAttribute("data-uuid",row.getAttribute("data-uuid"));
+    }
+}
+
+function AddIpInterface(){
+    let name = "New IP Interface";
+    let ip = "169.254.34.234/16";
+    let uuid = GenerateUUID();
+
+    RemoveSelectedRow(openTable);
+    openTable.innerHTML += `<tr data-uuid="${uuid}" class="selected" onclick="SelectRow(this);"><td>${name}</td><td>${ip}</td></tr>`;
+    
+    let tab = openTable.parentElement.parentElement;
+    let neew = tab.getElementsByClassName("new")[0];
+
+    SetIpName(neew, name);
+    SetIpAddress(neew, ip);
+    neew.setAttribute("data-uuid",uuid);
+}
+
+function AddInterface(type){
+    switch (type) {
+        case "IP":
+            AddIpInterface();
+            break;
+    
+        default:
+            console.warn("Type (" + type + ") is not implemted in 'AddInterface'");
+            break;
+    }
 }

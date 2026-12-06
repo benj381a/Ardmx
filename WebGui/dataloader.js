@@ -144,8 +144,14 @@ function LoadAddress(addressElement, address){
 async function LoadConfiguration(uuid){
     let data = await GetData();
     let conf = data["Configurations"][uuid];
+
+    if (!conf){
+        conf = [];
+    }
+
     let ui = document.getElementById("configurations");
     ui.innerHTML = "";
+
     for (let i = 0; i < conf.length; i++) {
         const itm = conf[i];
         let el = PlaceElement(ui, "configuration-row", true);
@@ -170,7 +176,6 @@ function SetIOTab(tab){
 //#region IP
 
 function LoadExistingIPs(ui, data){
-    console.log(1);
     let intfs = data["Interfaces"];
 
     let body = ui.getElementsByTagName("tbody")[0];
@@ -179,32 +184,25 @@ function LoadExistingIPs(ui, data){
 
     for (const [uuid, values] of Object.entries(intfs)){
         if (values["Type"] != "IP"){
-            return;
+            continue;
         }
         body.innerHTML += `<tr data-uuid="${uuid}" onclick="SelectRow(this);"><td>${values["Name"]}</td><td>${values["Id"]}</td></tr>`;
     }
-
-    console.log(11);
 }
 
 function SelectExistingIP(ui, uuid){
-    console.log(2);
     let body = ui.getElementsByTagName("tbody")[0];
     let existing = body.querySelector("[data-uuid='"+uuid+"']");
     
     if (existing){
         existing.classList.add("selected");
     }
-    console.log(22);
 }
 function SetIpName(ui, name){
-    console.log(3);
     let field = ui.getElementsByClassName("name")[0];
     field.value = name;
-    console.log(33);
 }
 function SetIpAddress(ui, ip){
-    console.log(4);
     let parts = ip.split('/');
     let octets = parts[0].split('.');
     let cidr = parts[1];
@@ -214,22 +212,22 @@ function SetIpAddress(ui, ip){
     ui.getElementsByClassName("octet-2")[0].value = parseInt(octets[2]);
     ui.getElementsByClassName("octet-3")[0].value = parseInt(octets[3]);
     ui.getElementsByClassName("cidr")[0].value = parseInt(cidr);
-    console.log(44);
 }
 
 function LoadIP(ui, intf, uuid, data){
-    console.log(5);
     let name = intf["Name"];
     let ip = intf["Id"];
 
-    let neew = ui.getElementsByClassName("new")[0];
     let existing =  ui.getElementsByClassName("existing")[0];
-
-    LoadExistingIPs(ui, data);
+    
+    LoadExistingIPs(existing, data);
     SelectExistingIP(existing, uuid);
+
+    openTable = existing.getElementsByTagName("tbody")[0];
+
+    let neew = ui.getElementsByClassName("new")[0];
     SetIpName(neew, name);
     SetIpAddress(neew, ip);
-    console.log(55);
 }
 //#endregion IP
 //#region USB
@@ -241,7 +239,15 @@ function LoadUSB(ui, intf, uuid){
 async function LoadIO(uuid) {
     let data = await GetData();
     let intf = data["Interfaces"][uuid];
-    let ui = document.getElementById("interfacelist");
+
+    if (!intf){
+        intf = {
+            "Type": "IP",
+            "Name": "none",
+            "Id": "169.254.54.34/16",
+            "Other": ""
+        }
+    }
 
     SetIOTab(intf["Type"]);
     
@@ -259,3 +265,57 @@ async function LoadIO(uuid) {
     }
 }
 //#endregion
+
+//#region Connection
+function GetInterfaceBrief(intf){
+    return ''+
+`
+[${intf["Type"]}]<br>
+${intf["Name"]}<br>
+(${intf["Id"]})
+`;
+}
+function GetConfigurationBrief(conf){
+    let confBrief = "";
+
+    let bold = false;
+
+    conf.forEach(itm => {
+        let inType = CleanParameter(itm["InAddr"].match(/-.*\+/));
+        let outType = CleanParameter(itm["OutAddr"].match(/-.*\+/));
+        confBrief += `
+${bold ? "<b>" : ""}${itm["Type"][0]}${inType[0]}${outType[0]}${bold ? "</b>" : ""}
+`;
+
+        bold = !bold;
+    });
+
+    return confBrief;
+}
+
+async function LoadConnections() {
+    let data = await GetData();
+    let conns = data["Connections"];
+    let intfs = data["Interfaces"];
+    let confs = data["Configurations"]
+
+    conns.forEach(conn => {
+        AddConnection(
+            conn["From"],conn["Conf"],conn["To"],
+
+            GetInterfaceBrief(intfs[conn["From"]]),
+            GetConfigurationBrief(confs[conn["Conf"]]),
+            GetInterfaceBrief(intfs[conn["To"]]),
+        );
+    });
+}
+
+
+
+
+
+
+
+
+
+LoadConnections();

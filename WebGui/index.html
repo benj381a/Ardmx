@@ -9,7 +9,7 @@
     <script src="dataloader.js"></script>
 </head>
 <body>
-    <table>
+    <table id="connections">
         <thead>
             <tr>
                 <th>Input</th>
@@ -18,18 +18,13 @@
             </tr>
         </thead>
         <tbody id="connections">
-                <tr oncontextmenu="return OpenContext(this)">
-                    <td><div class="interface-container" ondblclick="OpenEditor(this);"></div></td>
-                    <td><div class="configuration-container" ondblclick="OpenEditor(this);"></div></td>
-                    <td><div class="interface-container" ondblclick="OpenEditor(this);"></div></td>
-                </tr>
         </tbody>
 
         <tfoot>
             <tr>
                 <td></td>
                 <td>
-                    <button onclick="AddConnection();">Add</button>
+                    <button onclick="CreateConnection();">Add</button>
                 </td>
                 <td></td>
             </tr>
@@ -65,7 +60,7 @@
             </nav>
             <div id="interfacetab-IP" class="optional shown">
                 <center><i>New / Edit</i></center>
-                <table class="new">
+                <table class="new" data-uuid="UUID">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -74,13 +69,13 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><input class="name" type="text"></td>
+                            <td><input class="name" type="text" oninput="UpdateOpenTableValues(this);"></td>
                             <td>
-                                <input class="octet-0" type="number" min="0" max="255" value="192">.
-                                <input class="octet-1" type="number" min="0" max="255" value="168">.
-                                <input class="octet-2" type="number" min="0" max="255" value="1">.
-                                <input class="octet-3" type="number" min="0" max="255" value="50">/
-                                <input class="cidr" type="number" min="0" max="32" value="24">
+                                <input oninput="UpdateOpenTableValues(this);" class="octet-0" type="number" min="0" max="255" value="192">.
+                                <input oninput="UpdateOpenTableValues(this);" class="octet-1" type="number" min="0" max="255" value="168">.
+                                <input oninput="UpdateOpenTableValues(this);" class="octet-2" type="number" min="0" max="255" value="1">.
+                                <input oninput="UpdateOpenTableValues(this);" class="octet-3" type="number" min="0" max="255" value="50">/
+                                <input oninput="UpdateOpenTableValues(this);" class="cidr" type="number" min="0" max="32" value="24">
                             </td>
                         </tr>
                     </tbody>
@@ -98,6 +93,11 @@
                         <tr data-uuid="UUID" onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
                         <tr data-uuid="DIUU" onclick="SelectRow(this);"><td>NAME</td><td>IP</td></tr>
                     </tbody>
+                    <tfoot>
+                        <td>
+                            <button onclick="AddInterface('IP');">Add</button>
+                        </td>
+                    </tfoot>
                 </table>
             </div>
             <div id="interfacetab-USB" class="optional hidden">
