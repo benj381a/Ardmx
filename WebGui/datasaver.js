@@ -1,16 +1,15 @@
 async function SaveData(data) {
-    let responce = await fetch(dataPath,{
+    await fetch(dataPath,{
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
-    let result = await responce.text();
-    console.log(result);
 }
 
 //#region Connections
 
 function GetConnection_From(connection){
+    console.log(connection.children[0]);
     return connection.children[0].getAttribute("data-uuid");
 }
 

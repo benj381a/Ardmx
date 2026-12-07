@@ -1,6 +1,7 @@
-var mousePos, selectedElement;
+var mousePos, selectedElement, connCount = 0;
 var configurationOpen = false, interfacelistOpen = false;
 var openTable = null;
+var IOintf = null;
 const dataPath = "save.json"
 
 
@@ -15,24 +16,32 @@ function AddConnection(
     inText = "", confText = "", outText = ""
 ){
     document.getElementById("connectionsbody").innerHTML += `
-<tr>
+<tr data-num ="${connCount}">
     <td data-uuid="${inUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
     <td data-uuid="${confUuid}"><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
     <td data-uuid="${outUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
 </tr>
     `;
+    connCount++;
 }
 async function CreateConnection(){
     let data = await GetData();
     let interfaces = data["Interfaces"];
     let intf = Object.keys(interfaces)[0]
 
+    let confUuid = GenerateUUID();
+
     AddConnection(
         intf,
-        GenerateUUID(),
+        confUuid,
         intf,
     );
-    Save();
+
+    LoadConfiguration(confUuid);
+
+    Save().then(()=>{
+        LoadConnections();
+    });
 }
 
 function AddConfiguration(){
@@ -54,6 +63,7 @@ function OpenEditor(selectedElement, uuid){
     }
     if (selectedElement.classList.contains("interface-container")){
         interfacelistOpen = true;
+        IOintf = selectedElement;
         LoadIO(uuid)
             .then( _ => {
                 document.getElementById("interfacelist").classList.remove("hidden");
@@ -91,7 +101,7 @@ document.onclick = (evnt)=>{
                 editor.classList.add("hidden");
                 Save().then(()=>{
                     LoadConnections();
-                })
+                });
         }
     }
 
@@ -102,13 +112,13 @@ document.onclick = (evnt)=>{
             interfacelist.classList.add("hidden");
             Save().then(()=>{
                 LoadConnections();
-            })
+            });
         }
         
         if (openTable){
             if (!(
                 openTable.matches(":hover") ||
-                interfacelist.getElementsByClassName("new").matches(":hover")
+                interfacelist.getElementsByClassName("new")[0].matches(":hover")
             )){
                 RemoveSelectedRow(openTable);
             }
@@ -286,7 +296,7 @@ function RemoveSelectedRow(table){
     }); 
 }
 
-function SelectRow(row){
+async function SelectRow(row){
     if (openTable == null){
         console.error("Tried to select row but openTable is null");
         return;
@@ -309,7 +319,22 @@ function SelectRow(row){
         SetIpName(neew, name.innerText);
         SetIpAddress(neew, ip.innerText);
 
-        neew.setAttribute("data-uuid",row.getAttribute("data-uuid"));
+        let uuid = row.getAttribute("data-uuid");
+
+        neew.setAttribute("data-uuid",uuid);
+
+
+        IOintf.parentElement.setAttribute("data-uuid",uuid);
+        IOintf.setAttribute("ondblclick","OpenEditor(this,'"+uuid+"');");
+
+        
+        console.log(IOintf);
+        console.log(IOintf.parentElement);
+        
+        await Save();
+
+        let d = await GetData();
+        console.log(d);
     }
 }
 

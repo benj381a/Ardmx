@@ -301,9 +301,6 @@ async function LoadConnections() {
     document.getElementById("connectionsbody").innerHTML = "";
 
     conns.forEach(conn => {
-        console.log(conn["From"]);
-        console.log(intfs);
-        console.log(intfs[conn["From"]]);
         AddConnection(
             conn["From"],conn["Conf"],conn["To"],
 
@@ -319,7 +316,5 @@ async function LoadConnections() {
 
 
 
-
-
-
 LoadConnections();
+LoadIO("localhost");
