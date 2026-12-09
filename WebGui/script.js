@@ -63,7 +63,7 @@ function OpenEditor(selectedElement, uuid){
     }
     if (selectedElement.classList.contains("interface-container")){
         interfacelistOpen = true;
-        IOintf = selectedElement;
+        IOintf = selectedElement.parentElement;
         LoadIO(uuid)
             .then( _ => {
                 document.getElementById("interfacelist").classList.remove("hidden");
@@ -323,18 +323,16 @@ async function SelectRow(row){
 
         neew.setAttribute("data-uuid",uuid);
 
-
-        IOintf.parentElement.setAttribute("data-uuid",uuid);
-        IOintf.setAttribute("ondblclick","OpenEditor(this,'"+uuid+"');");
-
-        
-        console.log(IOintf);
-        console.log(IOintf.parentElement);
-        
+        await IOintf.setAttribute("data-uuid",uuid);
         await Save();
+        await LoadConnections();
+        console.log(IOintf)
+        //GetInterfaceBrief()
+        console.log(neew);
 
-        let d = await GetData();
-        console.log(d);
+
+        //IOintf.parentElement.setAttribute("data-uuid",uuid);
+        //IOintf.setAttribute("ondblclick","OpenEditor(this,'"+uuid+"');");
     }
 }
 

@@ -1,6 +1,7 @@
 async function GetData(){
     let file = await fetch(dataPath, { cache: 'no-store' });
     let content = await file.text();
+    console.log(content);
     return JSON.parse(content);
 }
 
