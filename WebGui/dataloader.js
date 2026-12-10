@@ -228,6 +228,7 @@ function LoadIP(ui, intf, uuid, data){
     let neew = ui.getElementsByClassName("new")[0];
     SetIpName(neew, name);
     SetIpAddress(neew, ip);
+    neew.setAttribute("data-uuid", uuid);
 }
 //#endregion IP
 //#region USB

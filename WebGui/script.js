@@ -1,7 +1,6 @@
 var mousePos, selectedElement, connCount = 0;
 var configurationOpen = false, interfacelistOpen = false;
 var openTable = null;
-var IOintf = null;
 const dataPath = "save.json"
 
 
@@ -17,9 +16,9 @@ function AddConnection(
 ){
     document.getElementById("connectionsbody").innerHTML += `
 <tr data-num ="${connCount}">
-    <td data-uuid="${inUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
-    <td data-uuid="${confUuid}"><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
-    <td data-uuid="${outUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
+    <td data-uuid="${inUuid}" id="${inUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${inUuid}');" oncontextmenu="return OpenContext(this)">${inText}</div></td>
+    <td data-uuid="${confUuid}" id="${confUuid}"><div class="configuration-container" ondblclick="OpenEditor(this,'${confUuid}');" oncontextmenu="return OpenContext(this)">${confText}</div></td>
+    <td data-uuid="${outUuid}" id="${outUuid}"><div class="interface-container" ondblclick="OpenEditor(this,'${outUuid}');" oncontextmenu="return OpenContext(this)">${outText}</div></td>
 </tr>
     `;
     connCount++;
@@ -63,7 +62,6 @@ function OpenEditor(selectedElement, uuid){
     }
     if (selectedElement.classList.contains("interface-container")){
         interfacelistOpen = true;
-        IOintf = selectedElement.parentElement;
         LoadIO(uuid)
             .then( _ => {
                 document.getElementById("interfacelist").classList.remove("hidden");
@@ -320,19 +318,20 @@ async function SelectRow(row){
         SetIpAddress(neew, ip.innerText);
 
         let uuid = row.getAttribute("data-uuid");
+        let oldUuid = neew.getAttribute("data-uuid");
+
+        let IOintf = document.getElementById(oldUuid);
+        console.log(oldUuid);
+        console.log(IOintf);
 
         neew.setAttribute("data-uuid",uuid);
 
-        await IOintf.setAttribute("data-uuid",uuid);
+
+        IOintf.setAttribute("data-uuid",uuid);
+        IOintf.id = uuid;
+        
         await Save();
         await LoadConnections();
-        console.log(IOintf)
-        //GetInterfaceBrief()
-        console.log(neew);
-
-
-        //IOintf.parentElement.setAttribute("data-uuid",uuid);
-        //IOintf.setAttribute("ondblclick","OpenEditor(this,'"+uuid+"');");
     }
 }
 
