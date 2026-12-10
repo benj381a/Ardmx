@@ -1,7 +1,6 @@
 async function GetData(){
     let file = await fetch(dataPath, { cache: 'no-store' });
     let content = await file.text();
-    console.log(content);
     return JSON.parse(content);
 }
 
@@ -140,6 +139,30 @@ function LoadAddress(addressElement, address){
 }
 //#endregion Address
 
+//#region Type
+
+function LoadCommand(ui, command){
+    let elCommand = ui.getElementsByClassName("command")[0];
+    elCommand.value = command;
+}
+
+function LoadThreshold(ui, threshold){
+    let elThreshold = ui.getElementsByClassName("threshold")[0];
+    elThreshold.value = threshold;
+}
+
+function LoadComparison(ui, comparison){
+    let elComparison = ui.getElementsByClassName("comparison")[0];
+    elComparison.value = comparison;
+}
+
+function LoadOutVal(ui, outVal){
+    let elOutval = ui.getElementsByClassName("outval")[0];
+    elOutval.value = outVal;
+}
+
+//#endregion Type
+
 async function LoadConfiguration(uuid){
     let data = await GetData();
     let conf = data["Configurations"][uuid];
@@ -161,6 +184,34 @@ async function LoadConfiguration(uuid){
         let outAddr = el.getElementsByClassName("configuration-outaddress")[0];
         LoadAddress(inAddr, itm["InAddr"]);
         LoadAddress(outAddr, itm["OutAddr"]);
+
+        let elPassthrough = el.getElementsByClassName("configuration-other-passthrough")[0];
+        let elEval = el.getElementsByClassName("configuration-other-eval")[0];
+        let elThreshold = el.getElementsByClassName("configuration-other-threshold")[0];
+        let elAdvancedThreshold = el.getElementsByClassName("configuration-other-advanced_threshold")[0];
+
+        switch (itm["Type"]) {
+            case "Passthrough":
+                //left empty intentinally
+                break;
+            case "Eval":
+                LoadCommand(elEval, itm["Command"]);
+                break;
+
+            case "Threshold":
+                LoadThreshold(elThreshold, itm["Threshold"]);
+                LoadOutVal(elThreshold, itm["OutVal"]);
+                break;
+
+            case "AdvancedThreshold":
+                LoadComparison(elAdvancedThreshold, itm["Comparison"]);   
+                LoadOutVal(elAdvancedThreshold, itm["OutVal"]);
+                break;
+        
+            default:
+                console.warn("Configuration type not known ["+itm["Type"]+"]");
+                break;
+        }
     }
 
 }

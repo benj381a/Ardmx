@@ -1,5 +1,4 @@
 async function SaveData(data) {
-    console.log(data);
     await fetch(dataPath,{
         method: "PUT",
         headers: { "Content-Type": "application/json" },

@@ -321,15 +321,13 @@ async function SelectRow(row){
         let oldUuid = neew.getAttribute("data-uuid");
 
         let IOintf = document.getElementById(oldUuid);
-        console.log(oldUuid);
-        console.log(IOintf);
 
         neew.setAttribute("data-uuid",uuid);
 
 
         IOintf.setAttribute("data-uuid",uuid);
         IOintf.id = uuid;
-        
+
         await Save();
         await LoadConnections();
     }
