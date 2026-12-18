@@ -1,0 +1,3 @@
+#!/bin/bash
+gcc IP.c -o IP.out
+./IP.out
