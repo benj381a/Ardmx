@@ -235,6 +235,61 @@ function GetConfiguration_Address_Out(configuration){
     );
 }
 
+//#region Type
+
+function GetConfiguration_Command(configuration){
+    return configuration.getElementsByClassName("command")[0].value;
+}
+
+function GetConfiguration_Threshold(configuration){
+    return configuration.getElementsByClassName("threshold")[0].value;
+}
+
+function GetConfiguration_Comparison(configuration){
+    return configuration.getElementsByClassName("comparison")[0].value;
+}
+
+function GetConfiguration_Outval(configuration){
+    return configuration.getElementsByClassName("outval")[0].value;
+}
+
+
+
+function AddTypeFields(configuration, json){
+    let type = GetConfiguration_Type(configuration);
+
+    let elPassthrough = configuration.getElementsByClassName("configuration-other-passthrough")[0];
+    let elEval = configuration.getElementsByClassName("configuration-other-eval")[0];
+    let elThreshold = configuration.getElementsByClassName("configuration-other-threshold")[0];
+    let elAdvancedThreshold = configuration.getElementsByClassName("configuration-other-advanced_threshold")[0];
+
+    switch (type) {
+            case "Passthrough":
+                //left empty intentinally
+                break;
+            case "Eval":
+                json["Command"] =GetConfiguration_Command(elEval);
+                break;
+
+            case "Threshold":
+                json["Threshold"] = GetConfiguration_Threshold(elThreshold);
+                json["OutVal"] = GetConfiguration_Outval(elThreshold);
+                break;
+
+            case "AdvancedThreshold":   
+                json["Comparison"] = GetConfiguration_Comparison(elAdvancedThreshold);
+                json["OutVal"] = GetConfiguration_Outval(elAdvancedThreshold);
+                break;
+        
+            default:
+                console.warn("Configuration type not known ["+type+"]");
+                break;
+        }
+}
+
+
+//#endregion Type
+
 
 
 async function GetConfigurations(){
@@ -243,12 +298,16 @@ async function GetConfigurations(){
     let confs_json = [];
 
     Array.from(confs_obj).forEach(conf => {
-        confs_json.push({
-                "Type": GetConfiguration_Type(conf),
-                "InAddr": GetConfiguration_Address_In(conf),
-                "OutAddr": GetConfiguration_Address_Out(conf)
-            });
+        let el_json = {};
+        el_json["Type"] = GetConfiguration_Type(conf);
+        el_json["InAddr"] = GetConfiguration_Address_In(conf);
+        el_json["OutAddr"] = GetConfiguration_Address_Out(conf);
+        
+        AddTypeFields(conf, el_json);
+
+        confs_json.push(el_json)
     });
+
 
     let data = await GetData();
 
