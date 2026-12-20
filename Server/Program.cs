@@ -14,7 +14,7 @@ class Program
          * TODO: Protocol Writing/Sending
          * TODO: Connection/Processing
          */
-        Console.WriteLine((new Interfaces.Ip("a",0x0302010a,0x00ffffff)).Sum(3,7));
+        Console.WriteLine(new Interfaces.Ip("test","10.124.54.32/14"));
         //UI.Gui.Serve();
     }
 }

@@ -1,2 +1,5 @@
 *.iso
 *.wim
+
+Server/bin/*
+Server/obj/*

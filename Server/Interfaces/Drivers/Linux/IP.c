@@ -12,23 +12,14 @@
 #include "linux/if.h"
 #include "linux/if_tun.h"
 
-#include "signal.h"
+#include "pthread.h"
 
 #define EXPORT __attribute__((visibility("default")))
 
 
-static int tap_create(char *dev){
-    int fd = open("/dev/net/tun", O_RDWR);
-    if (fd < 0){
-        return -1; //failed to open tun/tap
-    }
 
-
-}
-
-
-EXPORT int tap_open(char *dev, int address, int subnet){
-    printf("%s %i %i", dev, address, subnet);
+    EXPORT int tap_open(char *dev, int address, int subnet, void* pIn, void* pOut){
+    printf("tap_open\n%p",pOut);
     #pragma region creation & naming
     int iff_fd = open("/dev/net/tun", O_RDWR);
     if (iff_fd < 0){
@@ -47,7 +38,7 @@ EXPORT int tap_open(char *dev, int address, int subnet){
     int e_ioctl_iff = ioctl(iff_fd, TUNSETIFF, (void *)&ifr);
     if (e_ioctl_iff < 0){
         close(iff_fd);
-        return -2; //failed to connect to device
+        return -2; //failed to connect to device - posible cause = not root
     }
 
     strcpy(dev, ifr.ifr_name);
@@ -79,63 +70,64 @@ EXPORT int tap_open(char *dev, int address, int subnet){
 
     close(ctl_fd);
 
-    return iff_fd;
-}
-
-
-//make sure to close the connection before quiting
-/*void signal_handler(int sig) {
-    close(tapfd);
-    exit(1);
-}*/
-
-EXPORT int sum(int x, int y){
-    return x + y;
-}
-
-int main(){
-    int tapfd;
-    unsigned char name[20];
-    
-    strcpy(name,"test");
-    
-    tapfd = tap_open(name, 0x0302010A, 0x00FFFFFF);
-    if(tapfd < 0){
-        // some error occured in tap_open
-        printf("could not open ip interface: %s (%d)\n", name, tapfd);
-        return 0;
-    }
-    
-    // register signals for proper termination
- /*   signal(SIGHUP,signal_handler);
-    signal(SIGTERM,signal_handler);
-    signal(SIGKILL,signal_handler);
-    signal(SIGSTOP,signal_handler);
-    signal(SIGINT,signal_handler);*/
-    
-    
-    unsigned char buff[1500]; //mtu
-    
+    #pragma region Read/Write
     int i;
     int numbytes = 0;
 
-ReadPacket:
-    numbytes = read(tapfd, buff, 1500);
+
+RWPacket:
+/*
+    if (pIn[0]!=0){
+            int i = 0;
+            while (pIn[i]!=0){i++;}
+            
+            write(iff_fd, pIn, i+1);
+    }*/
+    numbytes = read(iff_fd, pOut, 1500);
+    printf("%s",pOut);
 
     if (numbytes<=0){ //no packet was found, wait a litle and try again
         usleep(100);
-        goto ReadPacket;
+        goto RWPacket;
     }
 
-    printf("\tTAP Data:");
-    for (i = 0; i < numbytes; i++)
-    {
-        printf("%02x:", buff[i]);
-    }
-    printf("\n\n");
+    goto RWPacket;
 
-    goto ReadPacket;
+    return iff_fd;
+}
 
-    close(tapfd);
+void* tap_open_thread_handler(void* out){
+    unsigned char name[20];
+    char* in = malloc(1500);
+    
+    strcpy(name,"test");
+    tap_open(name, 0x0302010A, 0x00FFFFFF,in,out);
+    return NULL;
+}
+
+
+int main(){
+    char* in = malloc(1500);
+    char* out = malloc(1500);
+
+    strcpy(out, "");
+    pthread_t tapRWthread;
+    pthread_create(&tapRWthread, NULL, tap_open_thread_handler, out) ;
+
+   hang:
+   if (out[0]==0){
+       usleep(100);
+   }
+   else{
+        int i = 0;
+        while (out[i]!=0)
+        {
+            printf("%02x",out[i]);
+            i++;
+        }
+        printf("\n");
+        strcpy(out,"");
+   }
+   goto hang;
 	return 0;
 }
