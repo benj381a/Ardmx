@@ -2,7 +2,7 @@ namespace Server.Interfaces;
 
 public class Ip
 {
-    public int ip { get; private set; };
+    public int ip { get; private set; }
     public int subnet { get; private set; }
     public string name { get; private set; }
     
