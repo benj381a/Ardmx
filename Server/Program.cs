@@ -12,7 +12,7 @@ class Program
          * TODO: Protocol Writing/Sending
          * TODO: Connection/Processing
          */
-
-        UI.Gui.Serve();
+        Console.WriteLine((new Interfaces.Ip("a",0x0302010a,0x00ffffff)).Sum(3,7));
+        //UI.Gui.Serve();
     }
 }
