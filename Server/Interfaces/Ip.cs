@@ -14,7 +14,7 @@ public class Ip : Interface
     private static unsafe extern int tap_open(string dev, uint address, uint subnet, void* pIn, int* pLin, void* pOut, int* pLOut);
     
     
-    public event EventHandler<byte[]> RecivedIPPacket;
+    public event EventHandler<byte[]> RecivedPacket;
     public uint ip { get; private set; }
     public uint subnet { get; private set; }
 
@@ -77,7 +77,7 @@ public class Ip : Interface
                     data[2*i + 1] = (byte)((readBytes & 0xFF00) >> 8);
                     *(pIn + i) = (char) 0x00;
                 }
-                RecivedIPPacket?.Invoke(this, data);
+                RecivedPacket?.Invoke(this, data);
                 *pLin = 0x00;
             }
             Thread.Sleep(100);

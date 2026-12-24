@@ -8,7 +8,20 @@ public class Interface
     public string other;
     public enum Type
     {
+        None,
         IP,
         USB,
+    }
+    
+    public static Type ParseType(string str)
+    {
+        switch (str)
+        {
+            case "IP":
+                return Type.IP;
+            case "USB":
+                return Type.USB;
+        }
+        return Type.None;
     }
 }
