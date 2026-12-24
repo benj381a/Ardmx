@@ -17,9 +17,7 @@
 #define EXPORT __attribute__((visibility("default")))
 
 
-
-    EXPORT int tap_open(char *dev, int address, int subnet, void* pIn, void* pOut){
-    printf("tap_open\n%p",pOut);
+EXPORT int tap_open(char *dev, int address, int subnet, void* pIn, int* pLIn, void* pOut, int* pLOut){
     #pragma region creation & naming
     int iff_fd = open("/dev/net/tun", O_RDWR);
     if (iff_fd < 0){
@@ -76,17 +74,13 @@
 
 
 RWPacket:
-/*
-    if (pIn[0]!=0){
-            int i = 0;
-            while (pIn[i]!=0){i++;}
-            
-            write(iff_fd, pIn, i+1);
-    }*/
-    numbytes = read(iff_fd, pOut, 1500);
-    printf("%s",pOut);
+    if (*pLOut != 0){
+        write(iff_fd, pOut, *pLOut);
+        *pLOut = 0;
+    }
+    *pLIn = read(iff_fd, pIn, 1500);
 
-    if (numbytes<=0){ //no packet was found, wait a litle and try again
+    if (*pLIn<=0){ //no packet was found, wait a litle and try again
         usleep(100);
         goto RWPacket;
     }
@@ -99,9 +93,14 @@ RWPacket:
 void* tap_open_thread_handler(void* out){
     unsigned char name[20];
     char* in = malloc(1500);
+    int lIn = 0;
+    int lOut = 0;
     
+    int* pLin = &lIn;
+    int* pLout =  &lOut;
+
     strcpy(name,"test");
-    tap_open(name, 0x0302010A, 0x00FFFFFF,in,out);
+    tap_open(name, 0x0302010A, 0x00FFFFFF,in, pLin, out, pLout);
     return NULL;
 }
 
@@ -115,19 +114,7 @@ int main(){
     pthread_create(&tapRWthread, NULL, tap_open_thread_handler, out) ;
 
    hang:
-   if (out[0]==0){
-       usleep(100);
-   }
-   else{
-        int i = 0;
-        while (out[i]!=0)
-        {
-            printf("%02x",out[i]);
-            i++;
-        }
-        printf("\n");
-        strcpy(out,"");
-   }
+   usleep(100);
    goto hang;
 	return 0;
 }

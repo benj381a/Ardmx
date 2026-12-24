@@ -7,6 +7,6 @@ public static class Gui
 {
     public static void Serve()
     {
-        List<Interfaces.Ip> intfs = new List<Ip>();
+        List<Interface> intfs = new List<Interface>();
     }
 }
