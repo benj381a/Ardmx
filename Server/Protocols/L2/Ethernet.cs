@@ -9,16 +9,16 @@ public class Ethernet
 {
     public static byte[] GetSourceMac(byte[] frame)
     {
-        return frame.Skip(6).Take(6).ToArray();
+        return frame[6..12];
     }
     public static byte[] GetDestinationMac(byte[] frame)
     {
-        return frame.Take(6).ToArray();
+        return frame[0..6];
     }
 
     public static EtherType GetEtherType(byte[] frame)
     {
-        byte[] bytes = frame.Skip(12).Take(2).ToArray();
+        byte[] bytes = frame[12..14];
         ushort val = (ushort)(bytes[0] << 8 | bytes[1]);
         return (EtherType)val;
     }
@@ -31,13 +31,18 @@ public class Ethernet
         IPv6 = 0x86DD,
     }
 
+    public static byte[] GetPayload(byte[] frame)
+    {
+        return frame[14..^0];
+    }
+
     public static bool Validate(byte[] frame)
     {
         /*
-        byte[] crc = frame[^2..^1];
-        byte[] calculatedCrc = Crc32.Hash(frame[0..^3]);
-        Console.WriteLine($"Crc: {BitConverter.ToString(crc)}, CalculatedCrc: {BitConverter.ToString(calculatedCrc)}");*/
-        
-        return true; //TODO: implemented L2 Validation (FCS 
+        byte[] crc = frame[^4..^0];
+        byte[] calculatedCrc = Crc32.Hash(frame[0..^4]);
+        Console.WriteLine($"Crc: {BitConverter.ToString(crc)}, CalculatedCrc: {BitConverter.ToString(calculatedCrc)}");
+        */
+        return true; //TODO: implemented L2 Validation (FCS - CRC) 
     }
 }

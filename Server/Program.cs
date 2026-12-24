@@ -19,7 +19,7 @@ class Program
         Interfaces.Ip ipintf = new Interfaces.Ip("test","10.1.2.3/24");
         ipintf.RecivedPacket += (sender, bytes) =>
         {
-            Console.WriteLine($"Valid: {Protocols.L2.Ethernet.Validate(bytes)} Destination: {BitConverter.ToString(Protocols.L2.Ethernet.GetDestinationMac(bytes))}; Source: {BitConverter.ToString(Protocols.L2.Ethernet.GetSourceMac(bytes))}; EtherType: {Protocols.L2.Ethernet.GetEtherType(bytes)}");
+            Console.WriteLine($"Valid: {Protocols.L2.Ethernet.Validate(bytes)} Destination: {BitConverter.ToString(Protocols.L2.Ethernet.GetDestinationMac(bytes))}; Source: {BitConverter.ToString(Protocols.L2.Ethernet.GetSourceMac(bytes))}; EtherType: {Protocols.L2.Ethernet.GetEtherType(bytes)}; Payload: {BitConverter.ToString(Protocols.L2.Ethernet.GetPayload(bytes))}");
             /*
             Console.WriteLine(BitConverter.ToString(bytes));
             ipintf.SendPacket(new byte[]
