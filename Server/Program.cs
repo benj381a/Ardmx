@@ -15,6 +15,12 @@ class Program
          * TODO: Protocol Writing/Sending
          * TODO: Connection/Processing
          */
+
+        foreach (Data.Connection conn in Data.GetConnections())
+        {
+            Console.WriteLine($"From: {conn.from} Conf: {conn.conf} To: {conn.to}");
+        }
+        /*
         Interfaces.Ip ipintf = new Interfaces.Ip("test",args[0]);
         ipintf.RecivedIPPacket += (sender, bytes) =>
         {
@@ -29,7 +35,7 @@ class Program
                 0x7C,0x0A,0x00,0x00,0x00,0x00,
                 0x00,0x00,0x20,0x36,0x7C,0x0B
             });
-        };
+        };*/
         //UI.Gui.Serve();
     }
 }

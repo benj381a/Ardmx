@@ -19,4 +19,8 @@
       <Folder Include="Interfaces\Drivers\Linux\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
+    </ItemGroup>
+
 </Project>

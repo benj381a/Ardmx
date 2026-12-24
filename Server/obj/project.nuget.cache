@@ -1,12 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "8czVICh5y2U=",
+  "dgSpecHash": "IcLPjEIFl5w=",
   "success": true,
   "projectFilePath": "/home/benjamin/Documents/Projects/Ardmx/Server/Server.csproj",
   "expectedPackageFiles": [
-    "/home/benjamin/.nuget/packages/microsoft.net.illink.tasks/11.0.1/microsoft.net.illink.tasks.11.0.1.nupkg.sha512",
-    "/home/benjamin/.nuget/packages/microsoft.netcore.app.runtime.linux-x64/11.0.1/microsoft.netcore.app.runtime.linux-x64.11.0.1.nupkg.sha512",
-    "/home/benjamin/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-x64/11.0.1/microsoft.aspnetcore.app.runtime.linux-x64.11.0.1.nupkg.sha512"
+    "/home/benjamin/.nuget/packages/newtonsoft.json/14.0.1-beta2/newtonsoft.json.14.0.1-beta2.nupkg.sha512"
   ],
   "logs": []
 }
